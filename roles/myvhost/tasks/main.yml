@@ -1,0 +1,31 @@
+---
+- name: install httpd package
+  ansible.builtin.dnf:
+    name: httpd
+    state: latest
+- name: start and enable the service
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: true
+- name: vhost file is instaled
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: /etc/httpd/conf.d/vhost.conf
+    owner: root
+    group: root
+    mode: 0644
+- name: create vhost document root directory
+  ansible.builtin.file:
+    path: "/var/www/vhosts/{{ ansible_hostname }}"
+    state: directory
+    owner: apache
+    group: apache
+    mode: '0755'
+- name: push index.html file
+  ansible.builtin.copy:
+    src: html/index.html
+    dest: "/var/www/vhosts/{{ ansible_hostname }}"
+  notify:
+    - restart httpd
+
